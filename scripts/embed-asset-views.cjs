@@ -1,0 +1,10 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const target = path.join(__dirname, '..', 'antenna-demo-tracker-v1.4-calendar.html');
+let html = fs.readFileSync(target, 'utf8');
+const start = '// BEGIN ASSET VIEWS';
+const end = '// END ASSET VIEWS';
+const snippet = `${start}\n${fs.readFileSync(path.join(__dirname, 'asset-views.js'), 'utf8')}\n${end}\n`;
+if (html.includes(start)) html = html.slice(0, html.indexOf(start)) + snippet + html.slice(html.indexOf(end)+end.length+1);
+else html = html.replace('const blobModule=source=>', snippet+'\nconst blobModule=source=>');
+fs.writeFileSync(target, html);
