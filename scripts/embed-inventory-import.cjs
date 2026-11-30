@@ -1,0 +1,11 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const filename = path.join(__dirname, '..', 'antenna-demo-tracker-v1.4-calendar.html');
+const start = '// BEGIN INVENTORY WORKBOOK READER';
+const end = '// END INVENTORY WORKBOOK READER';
+let html = fs.readFileSync(filename, 'utf8');
+const reader = fs.readFileSync(path.join(__dirname, 'inventory-import.js'), 'utf8');
+const embedded = `${start}\n${reader}\n${end}\n`;
+if (html.includes(start)) html = html.slice(0, html.indexOf(start)) + embedded + html.slice(html.indexOf(end) + end.length + 1);
+else html = html.replace('// Meeting preview is explicit and local-only.', embedded + '\n// Meeting preview is explicit and local-only.');
+fs.writeFileSync(filename, html);
